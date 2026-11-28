@@ -200,7 +200,7 @@
         perSite.forEach(function (s) {
           html += s.sum ? '<td class="num">' + m.get(s.sum) + '</td>' : '<td class="num cell-missing">Missing</td>';
         });
-        html += '<td class="num combined">' + m.get(total) + (partial ? '<span class="partial-tag">' + partialText + '</span>' : '') + '</td></tr>';
+        html += '<td class="num combined">' + m.get(total) + (partial ? '<span class="partial-tag">Partial</span>' : '') + '</td></tr>';
       });
       html += '</tbody></table></div>';
       document.getElementById("report-panel").innerHTML = html;
