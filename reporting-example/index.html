@@ -1,191 +1,241 @@
-<!doctype html>
+<!-- reporting-example/index.html -->
+<!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="A sample workflow using fictional data: two program locations feeding one monthly report, with sources, refresh times and a missing file flag.">
-<link rel="canonical" href="https://marcuspipersolutions.com/reporting-example/">
-<title>Reporting Example | Marcus Piper Solutions</title>
-<style>
-:root{--bg:#faf8f3;--card:#ffffff;--line:#e2ddd2;--text:#1a1f2e;--soft:#4a5568;--muted:#6b7280;--accent:#059669;--accent-soft:#e6f6f0;--warn:#b45309;--warn-soft:#fdf3e4}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#11161d;--card:#1a222d;--line:#334050;--text:#f3f1ea;--soft:#c3ccd5;--muted:#9aa6b2;--accent:#34d399;--accent-soft:#143229;--warn:#fbbf24;--warn-soft:#3a2c12;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#11161d;--card:#1a222d;--line:#334050;--text:#f3f1ea;--soft:#c3ccd5;--muted:#9aa6b2;--accent:#34d399;--accent-soft:#143229;--warn:#fbbf24;--warn-soft:#3a2c12;color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.6 "Segoe UI",system-ui,-apple-system,sans-serif}
-a{color:var(--accent);text-underline-offset:4px}
-.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.brand{font-weight:750;color:var(--text);text-decoration:none}
-.top nav a{color:var(--soft);font-size:.95rem}
-.label{display:inline-block;background:var(--warn-soft);color:var(--warn);border:1px solid currentColor;border-radius:999px;padding:3px 12px;font-size:.82rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
-h1{font-size:clamp(1.9rem,5vw,2.8rem);line-height:1.1;letter-spacing:-.03em;margin:18px 0 12px;text-wrap:balance}
-h2{font-size:1.35rem;margin:0 0 6px;letter-spacing:-.01em}
-.lede{color:var(--soft);max-width:65ch;font-size:1.08rem;margin:0}
-section{padding-block:30px;border-bottom:1px solid var(--line)}
-.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
-.step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
-.step b{display:block;color:var(--accent);font-size:.8rem;text-transform:uppercase;letter-spacing:.08em}
-.step p{margin:4px 0 0;color:var(--soft);font-size:.95rem}
-.tabs{display:flex;gap:8px;margin:18px 0 16px;flex-wrap:wrap}
-.tabs button{font:inherit;font-weight:650;padding:9px 16px;min-height:44px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer}
-.tabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
-.alert{display:flex;gap:12px;align-items:flex-start;background:var(--warn-soft);border:1px solid var(--warn);border-radius:12px;padding:14px 16px;margin-bottom:16px}
-.alert strong{color:var(--warn)}
-.alert p{margin:2px 0 0;color:var(--text);font-size:.95rem}
-.ok{background:var(--accent-soft);border-color:var(--accent)}
-.ok strong{color:var(--accent)}
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
-.kpi span{display:block;color:var(--muted);font-size:.88rem}
-.kpi strong{display:block;font-size:2rem;line-height:1.2;font-variant-numeric:tabular-nums}
-.kpi small{color:var(--muted)}
-.kpi.partial strong{color:var(--warn)}
-.table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
-table{border-collapse:collapse;width:100%;min-width:560px;font-variant-numeric:tabular-nums}
-th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);font-size:.95rem}
-th{color:var(--muted);font-weight:650;font-size:.82rem;text-transform:uppercase;letter-spacing:.05em}
-td.num,th.num{text-align:right}
-tr:last-child td{border-bottom:0}
-tr.total td{font-weight:700}
-.missing{color:var(--warn);font-weight:650}
-.sources{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
-.src{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:.93rem}
-.src h3{font-size:1rem;margin:0 0 6px}
-.src dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
-.src dt{color:var(--muted)}
-.src dd{margin:0;min-width:0;overflow-wrap:anywhere}
-.notes li{margin-bottom:8px;color:var(--soft)}
-.cta{display:inline-flex;align-items:center;min-height:48px;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;padding:10px 18px;border-radius:9px;margin-top:8px}
-.foot{padding-block:22px 30px;color:var(--muted);font-size:.9rem}
-@media (max-width:720px){.flow,.kpis,.sources{grid-template-columns:1fr}.kpi strong{font-size:1.7rem}}
-</style>
-<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
-<script defer src="/_vercel/insights/script.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reporting Example | Marcus Piper Solutions</title>
+  <meta name="description"
+    content="A sample workflow using fictional data: two program locations feeding one monthly report, calculated from each site's file.">
+  <link rel="canonical" href="https://marcuspipersolutions.com/reporting-example/" />
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="../style.css?v=2.4">
+  <script defer src="../nav.js?v=1.0"></script>
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <style>
+    .report-wrap { max-width: 1100px; margin: 0 auto; padding: var(--spacing-lg) var(--spacing-md) var(--spacing-xl); }
+    .report-wrap h2 { font-size: 2rem; font-weight: 800; letter-spacing: -0.5px; color: var(--text-primary); text-align: center; margin: 0 0 0.5rem; }
+    .report-intro { text-align: center; color: var(--text-secondary); max-width: 65ch; margin: 0 auto var(--spacing-md); }
+    .sample-label { display: block; width: fit-content; margin: 0 auto var(--spacing-sm); }
+    .month-toggle { display: flex; justify-content: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: var(--spacing-md); }
+    .month-toggle button { font: inherit; font-weight: 700; min-height: 44px; padding: 0.6rem 1.4rem; border-radius: var(--radius-full); border: 1px solid var(--glass-border); background: var(--bg-secondary); color: var(--text-primary); cursor: pointer; transition: all var(--transition-fast); }
+    .month-toggle button[aria-selected="true"] { background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary)); border-color: transparent; color: #fff; }
+    .report-card { padding: var(--spacing-md); }
+    .report-status { border-radius: var(--radius-md); padding: 0.9rem 1.1rem; margin-bottom: var(--spacing-sm); font-size: 0.97rem; background: var(--bg-tertiary); color: var(--text-primary); }
+    .report-status.is-partial { background: #fff4e5; border: 1px solid #f0b46a; }
+    .report-status strong { display: block; }
+    .report-scroll { overflow-x: auto; }
+    .report-table { width: 100%; min-width: 520px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    .report-table th, .report-table td { text-align: left; padding: 0.8rem 0.9rem; border-bottom: 1px solid var(--glass-border); }
+    .report-table thead th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); }
+    .report-table .num { text-align: right; }
+    .report-table tbody tr:last-child td { border-bottom: 0; }
+    .report-table td small { display: block; color: var(--text-muted); font-size: 0.82rem; }
+    .report-table .combined { font-weight: 800; color: var(--accent-primary); }
+    .cell-missing { color: #b45309; font-weight: 700; }
+    .partial-tag { display: block; font-size: 0.78rem; font-weight: 700; color: #b45309; }
+    .source-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-sm); margin-top: var(--spacing-md); }
+    .source-grid .glass-card { padding: var(--spacing-md); }
+    .source-grid h3 { margin: 0 0 0.4rem; font-size: 1.1rem; color: var(--text-primary); }
+    .source-grid p { margin: 0.2rem 0; color: var(--text-secondary); font-size: 0.95rem; }
+    .source-grid .project-cta { margin-top: 0.75rem; }
+    .how-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-sm); margin-top: var(--spacing-md); }
+    .how-steps .glass-card { padding: var(--spacing-md); }
+    .how-steps h3 { margin: 0 0 0.4rem; font-size: 1.05rem; color: var(--text-primary); }
+    .how-steps p, .fine-print li { color: var(--text-secondary); margin: 0; }
+    .fine-print { max-width: 70ch; margin: var(--spacing-md) auto 0; padding-left: 1.2rem; }
+    .fine-print li { margin-bottom: 0.5rem; }
+    .report-cta { text-align: center; }
+    @media (max-width: 720px) {
+      .report-wrap { padding: var(--spacing-md) 16px var(--spacing-lg); }
+      .report-card { padding: var(--spacing-sm); }
+      .source-grid, .how-steps { grid-template-columns: 1fr; }
+      .report-table { min-width: 0; font-size: 0.86rem; }
+      .report-table th, .report-table td { padding: 0.6rem 0.35rem; }
+      .report-table thead th { font-size: 0.68rem; letter-spacing: 0.5px; }
+      .report-table td small { display: none; }
+      .partial-tag { font-size: 0.7rem; }
+    }
+  </style>
 </head>
+
 <body>
-<div class="wrap">
-<header class="top">
-  <a class="brand" href="/">Marcus Piper Solutions</a>
-  <nav><a href="/#services">Back to services</a></nav>
-</header>
-<main>
-<section style="border-top:0">
-  <span class="label">Sample workflow using fictional data</span>
-  <h1>Two locations, one monthly report</h1>
-  <p class="lede">Many organizations run more than one site, and each one tracks its numbers a little differently. This example shows how two sites can feed one combined report that staff can review and share, so nobody has to retype the same figures every month.</p>
-  <div class="flow" aria-label="How the workflow runs">
-    <div class="step"><b>1. Each site exports</b><p>Each location saves its monthly file in the format it already uses. In this sample, that is a spreadsheet export (CSV).</p></div>
-    <div class="step"><b>2. The workflow combines</b><p>The files are checked, matched to the same definitions, and added together. Every number keeps a note of where it came from.</p></div>
-    <div class="step"><b>3. Staff review</b><p>The team sees one report, the refresh time for each site, and a clear flag if a file is late or missing.</p></div>
-  </div>
-</section>
 
-<section aria-labelledby="report-heading">
-  <h2 id="report-heading">Monthly program report</h2>
-  <p class="lede">Pick a month. October has both files. November shows what staff see when one site has not sent its file yet.</p>
-  <div class="tabs" role="tablist" aria-label="Report month">
-    <button role="tab" id="tab-oct" aria-selected="true" aria-controls="report">October</button>
-    <button role="tab" id="tab-nov" aria-selected="false" aria-controls="report">November</button>
-  </div>
-  <div id="report" role="tabpanel" aria-live="polite"></div>
-</section>
+  <header>
+    <h1>Reporting Example</h1>
+    <p>Two locations, one monthly report. A sample workflow using fictional data.</p>
+    <nav>
+      <ul>
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../projects/">Projects</a></li>
+        <li><a href="../index.html#about">About</a></li>
+        <li><a href="../index.html#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
 
-<section aria-labelledby="notes-heading">
-  <h2 id="notes-heading">What this example shows, and what it does not</h2>
-  <ul class="notes">
-    <li>Every name and number on this page is made up. No real organization or person is represented.</li>
-    <li>This sample uses spreadsheet exports. Whether a real organization's systems can connect directly is something we confirm together during discovery.</li>
-    <li>Before any work with real records, we agree in writing on who can access what, the safeguards, and each side's responsibilities.</li>
-    <li>The goal is a workflow your own staff can run and check, not a black box only I understand.</li>
-  </ul>
-  <a class="cta" href="/#contact">Talk through your reporting</a>
-</section>
-</main>
-<footer class="foot">Marcus Piper Solutions LLC</footer>
-</div>
-<script>
-var DATA = {
-  oct: {
-    label: "October", status: "ok",
-    sites: [
-      {name:"North Site", file:"north_site_2026_10.csv", received:"Nov 3, 9:14 AM", rows:412, vals:[148, 1120, 92]},
-      {name:"South Site", file:"south_site_2026_10.csv", received:"Nov 4, 4:02 PM", rows:356, vals:[121, 903, 81]}
-    ]
-  },
-  nov: {
-    label: "November", status: "missing",
-    sites: [
-      {name:"North Site", file:"north_site_2026_11.csv", received:"Dec 2, 8:47 AM", rows:398, vals:[143, 1084, 89]},
-      {name:"South Site", file:null, received:null, rows:null, vals:null, due:"Dec 3"}
-    ]
-  }
-};
-var METRICS = [
-  {name:"People served", note:"Unique people with at least one visit", fmt:false},
-  {name:"Support sessions", note:"All sessions logged in the month", fmt:true},
-  {name:"Follow ups within 7 days (%)", note:"Share of new people contacted again within a week", pct:true}
-];
-function fmt(n){return n.toLocaleString("en-US");}
-function render(key){
-  var d = DATA[key], s = d.sites, html = "";
-  var have = s.filter(function(x){return x.vals;});
-  if (d.status === "missing") {
-    html += '<div class="alert" role="status"><div><strong>South Site file not received.</strong><p>Expected by Dec 3. The totals below include North Site only and are marked partial. A reminder goes to the South Site contact, and the report updates on its own when the file arrives.</p></div></div>';
-  } else {
-    html += '<div class="alert ok" role="status"><div><strong>Both site files received and checked.</strong><p>All rows matched the shared definitions. This report is ready for staff review.</p></div></div>';
-  }
-  html += '<div class="kpis">';
-  METRICS.forEach(function(m,i){
-    var v;
-    if (m.pct) {
-      var served = have.reduce(function(a,x){return a+x.vals[0];},0);
-      var fu = have.reduce(function(a,x){return a+Math.round(x.vals[0]*x.vals[2]/100);},0);
-      v = Math.round(fu/served*100) + "%";
-    } else {
-      v = fmt(have.reduce(function(a,x){return a+x.vals[i];},0));
+  <div class="top-banner"></div>
+
+  <main>
+    <section class="report-wrap" aria-labelledby="report-heading">
+      <span class="bento-tile-status beta sample-label">Sample workflow using fictional data</span>
+      <span class="section-kicker">Combined Monthly Report</span>
+      <h2 id="report-heading">Two Sites, One Report</h2>
+      <p class="report-intro">The totals below are calculated in your browser from the two site files linked further down. Pick a month to see a complete report and one where a site has not reported yet.</p>
+
+      <div class="month-toggle" role="tablist" aria-label="Report month">
+        <button type="button" role="tab" id="tab-2026-10" data-month="2026-10" aria-selected="true" aria-controls="report-panel">October 2026</button>
+        <button type="button" role="tab" id="tab-2026-11" data-month="2026-11" aria-selected="false" aria-controls="report-panel">November 2026</button>
+      </div>
+
+      <div class="glass-card report-card" id="report-panel" role="tabpanel" aria-live="polite">
+        <p class="report-status">Loading the site files...</p>
+      </div>
+
+      <div class="source-grid" id="sources"></div>
+    </section>
+
+    <section class="report-wrap" aria-labelledby="how-heading" style="padding-top:0">
+      <span class="section-kicker">How It Works</span>
+      <h2 id="how-heading">From two files to one report</h2>
+      <div class="how-steps">
+        <div class="glass-card"><h3>1. Each site exports</h3><p>Each location saves its monthly records in a format it already uses. Here, that is a spreadsheet file (CSV).</p></div>
+        <div class="glass-card"><h3>2. One set of definitions</h3><p>Both files are counted the same way, so "people served" means the same thing at every site.</p></div>
+        <div class="glass-card"><h3>3. Staff review</h3><p>The team sees one report, which sites are included, and which site is missing before anything is shared.</p></div>
+      </div>
+      <ul class="fine-print">
+        <li>Every name and number on this page is made up. No real organization or person is represented.</li>
+        <li>This sample reads spreadsheet files. Whether a real organization's systems can connect directly is something we confirm together during discovery.</li>
+        <li>Before any work with real records, we agree in writing on data access, safeguards, and each side's responsibilities.</li>
+      </ul>
+      <div class="report-cta"><a class="project-cta" href="../index.html#contact">Talk through your reporting</a></div>
+    </section>
+  </main>
+
+  <footer>
+    <p><strong>Marcus Piper Solutions</strong> &nbsp;&middot;&nbsp; Websites &middot; Tools &middot; Automation</p>
+    <div class="footer-links">
+      <a href="https://github.com/MarcusPiperAllen" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://www.linkedin.com/in/marcus-piper-87a6a61a9/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      <a href="https://www.facebook.com/profile.php?id=61594762064587" target="_blank" rel="noopener noreferrer">Facebook</a>
+      <a href="https://www.instagram.com/marcuspipersolutions/" target="_blank" rel="noopener noreferrer">Instagram</a>
+      <a href="https://www.youtube.com/@marcuspipersolutions" target="_blank" rel="noopener noreferrer">YouTube</a>
+      <a href="../index.html#contact">Contact</a>
+      <a href="../card/">Digital Card</a>
+    </div>
+    <p class="footer-tagline">&copy; <span id="current-year"></span> Marcus Piper Solutions LLC. Serving Alexandria, Northern Virginia, Washington, DC, and nearby Maryland communities. &middot; <a href="../privacy/">Privacy</a></p>
+  </footer>
+  <script>document.getElementById('current-year').textContent = new Date().getFullYear();</script>
+
+  <script>
+    var SITES = [
+      { name: "North Site", file: "data/north-site-sample.csv" },
+      { name: "South Site", file: "data/south-site-sample.csv" }
+    ];
+    var MONTH_NAMES = { "2026-10": "October 2026", "2026-11": "November 2026" };
+
+    function parseCSV(text) {
+      var lines = text.replace(/\r/g, "").split("\n").filter(function (l) { return l.trim() !== ""; });
+      var head = lines.shift().split(",");
+      return lines.map(function (line) {
+        var cells = line.split(","), row = {};
+        head.forEach(function (h, i) { row[h] = (cells[i] || "").trim(); });
+        return row;
+      });
     }
-    var partial = d.status === "missing";
-    html += '<div class="kpi'+(partial?' partial':'')+'"><span>'+m.name.replace(" (%)","")+'</span><strong>'+v+'</strong><small>'+(partial?'Partial: 1 of 2 sites':'Both sites')+'</small></div>';
-  });
-  html += '</div>';
-  html += '<div class="table-scroll"><table><caption class="sr" style="position:absolute;left:-9999px">'+d.label+' totals by site</caption><thead><tr><th>Measure</th>';
-  s.forEach(function(x){html += '<th class="num">'+x.name+'</th>';});
-  html += '<th class="num">Combined</th></tr></thead><tbody>';
-  METRICS.forEach(function(m,i){
-    html += '<tr><td>'+m.name.replace(" (%)","")+'<br><small style="color:var(--muted)">'+m.note+'</small></td>';
-    s.forEach(function(x){
-      html += x.vals ? '<td class="num">'+(m.pct? x.vals[i]+'%' : fmt(x.vals[i]))+'</td>' : '<td class="num missing">Waiting</td>';
+
+    function summarize(rows) {
+      var people = {};
+      rows.forEach(function (r) { people[r.person_id] = r; });
+      var ids = Object.keys(people);
+      var newIds = ids.filter(function (id) { return people[id].new_this_month === "Yes"; });
+      var followed = newIds.filter(function (id) { return people[id].followed_up_within_7_days === "Yes"; });
+      return { people: ids.length, sessions: rows.length, newPeople: newIds.length, followed: followed.length };
+    }
+
+    function pct(a, b) { return b ? Math.round(a / b * 100) + "%" : "n/a"; }
+    function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+    var loaded = [];
+
+    function render(month) {
+      var perSite = loaded.map(function (s) {
+        var rows = s.rows.filter(function (r) { return r.month === month; });
+        return { name: s.name, file: s.file, count: rows.length, sum: rows.length ? summarize(rows) : null };
+      });
+      var reporting = perSite.filter(function (s) { return s.sum; });
+      var missing = perSite.filter(function (s) { return !s.sum; });
+      var total = reporting.reduce(function (t, s) {
+        t.people += s.sum.people; t.sessions += s.sum.sessions; t.newPeople += s.sum.newPeople; t.followed += s.sum.followed; return t;
+      }, { people: 0, sessions: 0, newPeople: 0, followed: 0 });
+      var partial = missing.length > 0;
+      var partialText = "Partial: " + reporting.length + " of " + perSite.length + " sites reporting";
+
+      var html = "";
+      if (partial) {
+        html += '<div class="report-status is-partial" role="status" id="report-warning"><strong>' +
+          esc(missing.map(function (s) { return s.name; }).join(" and ")) + ' has no data for ' + esc(MONTH_NAMES[month]) + '.</strong>' +
+          'Combined totals include ' + esc(reporting.map(function (s) { return s.name; }).join(" and ")) + ' only. ' + partialText + '.</div>';
+      } else {
+        html += '<div class="report-status" role="status"><strong>All ' + perSite.length + ' sites reporting for ' + esc(MONTH_NAMES[month]) + '.</strong>Combined totals include every site.</div>';
+      }
+
+      var metrics = [
+        { label: "People served", note: "Unique people with at least one session", get: function (s) { return s.people; } },
+        { label: "Support sessions", note: "Every session logged in the month", get: function (s) { return s.sessions; } },
+        { label: "New people followed up within 7 days", note: "Share of new people contacted again within a week", get: function (s) { return pct(s.followed, s.newPeople) + " (" + s.followed + " of " + s.newPeople + ")"; } }
+      ];
+
+      html += '<div class="report-scroll"><table class="report-table" id="report-table"><caption class="sr-only" style="position:absolute;left:-9999px">' + esc(MONTH_NAMES[month]) + ' totals by site</caption><thead><tr><th>Measure</th>';
+      perSite.forEach(function (s) { html += '<th class="num">' + esc(s.name) + '</th>'; });
+      html += '<th class="num">Combined</th></tr></thead><tbody>';
+      metrics.forEach(function (m) {
+        html += '<tr><td>' + m.label + '<small>' + m.note + '</small></td>';
+        perSite.forEach(function (s) {
+          html += s.sum ? '<td class="num">' + m.get(s.sum) + '</td>' : '<td class="num cell-missing">Missing</td>';
+        });
+        html += '<td class="num combined">' + m.get(total) + (partial ? '<span class="partial-tag">' + partialText + '</span>' : '') + '</td></tr>';
+      });
+      html += '</tbody></table></div>';
+      document.getElementById("report-panel").innerHTML = html;
+
+      var src = "";
+      perSite.forEach(function (s) {
+        src += '<div class="glass-card"><h3>' + esc(s.name) + '</h3>' +
+          '<p>Source file: ' + esc(s.file.split("/").pop()) + '</p>' +
+          (s.sum ? '<p>' + s.count + ' rows for ' + esc(MONTH_NAMES[month]) + ', included in the totals.</p>'
+                 : '<p class="cell-missing">Missing: no rows for ' + esc(MONTH_NAMES[month]) + '.</p>') +
+          '<a class="project-cta" href="' + s.file + '" download>Download ' + esc(s.name) + ' CSV</a></div>';
+      });
+      document.getElementById("sources").innerHTML = src;
+    }
+
+    Promise.all(SITES.map(function (s) {
+      return fetch(s.file, { cache: "no-store" }).then(function (r) {
+        if (!r.ok) throw new Error(s.file);
+        return r.text();
+      }).then(function (t) { return { name: s.name, file: s.file, rows: parseCSV(t) }; });
+    })).then(function (sites) {
+      loaded = sites;
+      render("2026-10");
+    }).catch(function () {
+      document.getElementById("report-panel").innerHTML = '<p class="report-status is-partial">The sample files could not be loaded. Please refresh the page.</p>';
     });
-    var comb;
-    if (m.pct) {
-      var served = have.reduce(function(a,x){return a+x.vals[0];},0);
-      var fu = have.reduce(function(a,x){return a+Math.round(x.vals[0]*x.vals[2]/100);},0);
-      comb = Math.round(fu/served*100)+'%';
-    } else { comb = fmt(have.reduce(function(a,x){return a+x.vals[i];},0)); }
-    html += '<td class="num">'+comb+(d.status==="missing"?' <span class="missing">(partial)</span>':'')+'</td></tr>';
-  });
-  html += '</tbody></table></div>';
-  html += '<div class="sources">';
-  s.forEach(function(x){
-    html += '<div class="src"><h3>'+x.name+'</h3><dl>';
-    if (x.vals) {
-      html += '<dt>Source file</dt><dd>'+x.file+'</dd><dt>Received</dt><dd>'+x.received+'</dd><dt>Rows checked</dt><dd>'+fmt(x.rows)+'</dd><dt>Status</dt><dd>Matched and included</dd>';
-    } else {
-      html += '<dt>Source file</dt><dd class="missing">Not received</dd><dt>Due</dt><dd>'+x.due+'</dd><dt>Status</dt><dd>Reminder sent. Totals marked partial until it arrives.</dd>';
-    }
-    html += '</dl></div>';
-  });
-  html += '</div>';
-  document.getElementById("report").innerHTML = html;
-}
-var tabs = {oct:document.getElementById("tab-oct"), nov:document.getElementById("tab-nov")};
-Object.keys(tabs).forEach(function(k){
-  tabs[k].addEventListener("click", function(){
-    Object.keys(tabs).forEach(function(j){tabs[j].setAttribute("aria-selected", j===k ? "true":"false");});
-    render(k);
-  });
-});
-render("oct");
-</script>
+
+    document.querySelectorAll(".month-toggle button").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        document.querySelectorAll(".month-toggle button").forEach(function (b) { b.setAttribute("aria-selected", b === btn ? "true" : "false"); });
+        if (loaded.length) render(btn.getAttribute("data-month"));
+      });
+    });
+  </script>
+
 </body>
+
 </html>
